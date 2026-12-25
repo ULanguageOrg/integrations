@@ -1,0 +1,10 @@
+# Entry for github/linguist languages.yml
+# Submit via PR to https://github.com/github/linguist
+U:
+  type: programming
+  color: "#2962FF"
+  extensions:
+    - ".u"
+  tm_scope: "source.u"
+  ace_mode: text
+  language_id: 999901  # placeholder — assigned by linguist maintainers

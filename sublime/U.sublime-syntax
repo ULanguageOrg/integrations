@@ -1,0 +1,146 @@
+%YAML 1.2
+---
+# Sublime Text syntax definition for U
+# Uses same patterns as the TextMate grammar (u.tmLanguage.json)
+name: U
+file_extensions: [u]
+scope: source.u
+
+contexts:
+  main:
+    - include: comments
+    - include: strings
+    - include: numbers
+    - include: declarations
+    - include: keywords
+    - include: types
+    - include: constants
+    - include: operators
+    - include: identifiers
+
+  comments:
+    - match: '///.*$'
+      scope: comment.block.documentation.u
+    - match: '//.*$'
+      scope: comment.line.double-slash.u
+
+  strings:
+    - match: '"'
+      scope: punctuation.definition.string.begin.u
+      push: string-double
+    - match: "'"
+      scope: punctuation.definition.string.begin.u
+      push: string-single
+    - match: '`'
+      scope: punctuation.definition.string.begin.u
+      push: string-template
+
+  string-double:
+    - meta_scope: string.quoted.double.u
+    - match: '\\[nrt\\"0]'
+      scope: constant.character.escape.u
+    - match: '\{\{'
+      scope: punctuation.section.interpolation.begin.u
+      push: interpolation
+    - match: '"'
+      scope: punctuation.definition.string.end.u
+      pop: true
+
+  string-single:
+    - meta_scope: string.quoted.single.u
+    - match: "'"
+      scope: punctuation.definition.string.end.u
+      pop: true
+
+  string-template:
+    - meta_scope: string.template.u
+    - match: '\$\{'
+      scope: punctuation.section.interpolation.begin.u
+      push: template-interpolation
+    - match: '`'
+      scope: punctuation.definition.string.end.u
+      pop: true
+
+  interpolation:
+    - include: main
+    - match: '\}\}'
+      scope: punctuation.section.interpolation.end.u
+      pop: true
+
+  template-interpolation:
+    - include: main
+    - match: '\}'
+      scope: punctuation.section.interpolation.end.u
+      pop: true
+
+  numbers:
+    - match: '\b0x[0-9a-fA-F_]+\b'
+      scope: constant.numeric.hex.u
+    - match: '\b0b[01_]+\b'
+      scope: constant.numeric.binary.u
+    - match: '\b[0-9][0-9_]*\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?\b'
+      scope: constant.numeric.float.u
+    - match: '\b[0-9][0-9_]*\b'
+      scope: constant.numeric.integer.u
+
+  declarations:
+    - match: '^(\s*)((?:a\s+)?(?:z\s+)?(?:u\s+)?)(f)\s+([a-zA-Z_]\w*)\s*\('
+      captures:
+        2: keyword.other.modifier.u
+        3: keyword.declaration.function.u
+        4: entity.name.function.u
+    - match: '^(\s*)(d)\s+([A-Z]\w*)'
+      captures:
+        2: keyword.declaration.class.u
+        3: entity.name.type.class.u
+    - match: '^(\s*)(o)\s+'
+      captures:
+        2: keyword.control.import.u
+
+  keywords:
+    - match: '\b(r)\s*=>'
+      captures:
+        1: keyword.control.return.u
+    - match: '\b(t)\.'
+      captures:
+        1: variable.language.this.u
+
+  types:
+    - match: '\b(I|U|N|S|L|B|D|Q|R|I8|I16|I32|I64|U8|U16|U32|U64|R32|R64|Tree)\b'
+      scope: storage.type.primitive.u
+    - match: '\+[MEDRNAVG]'
+      scope: storage.modifier.u
+    - match: '\b[A-Z][a-zA-Z0-9_]*\b'
+      scope: entity.name.type.u
+
+  constants:
+    - match: '\b(none|true|false)\b'
+      scope: constant.language.u
+    - match: '\bw\b'
+      scope: constant.language.infinity.u
+
+  operators:
+    - match: '=>'
+      scope: keyword.operator.arrow.return.u
+    - match: '->'
+      scope: keyword.operator.arrow.type.u
+    - match: '<<'
+      scope: keyword.operator.patch.u
+    - match: '::'
+      scope: keyword.operator.narrowing.u
+    - match: '\.\.'
+      scope: keyword.operator.range.u
+    - match: '\?\?'
+      scope: keyword.operator.nullcoalesce.u
+    - match: '[!=<>]=|[<>]'
+      scope: keyword.operator.comparison.u
+    - match: '[+\-*/%]'
+      scope: keyword.operator.arithmetic.u
+    - match: '[&|!]'
+      scope: keyword.operator.logical.u
+
+  identifiers:
+    - match: '\b[a-z_]\w*(?=\s*\()'
+      scope: entity.name.function.call.u
+    - match: '\b[a-z_]\w*\b'
+      scope: variable.other.u

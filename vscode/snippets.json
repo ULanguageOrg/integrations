@@ -1,0 +1,67 @@
+{
+  "Function": {
+    "prefix": "fn",
+    "body": ["f ${1:name}(${2:params}) -> ${3:I}", "\t${0:r => 0}"],
+    "description": "Function declaration"
+  },
+  "Async Function": {
+    "prefix": "afn",
+    "body": ["a f ${1:name}(${2:params}) -> ${3:I}", "\t${0}"],
+    "description": "Async function declaration"
+  },
+  "Compile-time Function": {
+    "prefix": "zfn",
+    "body": ["z f ${1:name}(${2:params}) -> ${3:I}", "\t${0}"],
+    "description": "Compile-time function declaration"
+  },
+  "AI Function": {
+    "prefix": "ufn",
+    "body": ["/// @intent ${2:what this function does}", "u f ${1:name}(${3:params}) -> ${4:I}", "\t..."],
+    "description": "AI-managed function"
+  },
+  "Data Type": {
+    "prefix": "data",
+    "body": ["d ${1:Name}${2: : ${3:Parent}}", "\t${4:field}: ${5:Type}", "\t${0}"],
+    "description": "Data type (class) declaration"
+  },
+  "Guard": {
+    "prefix": "guard",
+    "body": ["${1:condition} ? ${0:action}"],
+    "description": "Guard pattern"
+  },
+  "Return": {
+    "prefix": "ret",
+    "body": ["r => ${0}"],
+    "description": "Return value"
+  },
+  "Import": {
+    "prefix": "import",
+    "body": ["o ${1:Name} from \"${2:path}\""],
+    "description": "Import module"
+  },
+  "Map": {
+    "prefix": "map",
+    "body": ["${1:list}.on(${2:item} => ${0})"],
+    "description": "Map over collection"
+  },
+  "Main": {
+    "prefix": "main",
+    "body": ["f main(args: [S]) -> I", "\t${0}", "\tr => 0"],
+    "description": "Main entry point"
+  },
+  "Patch": {
+    "prefix": "patch",
+    "body": ["${1:obj} << { ${2:field}: ${0:value} }"],
+    "description": "MVCC patch"
+  },
+  "Event Subscribe": {
+    "prefix": "eon",
+    "body": ["e(${1:obj}).on((${2:val}: ${3:Type}) => ${0})"],
+    "description": "Event subscription"
+  },
+  "Exception Catch": {
+    "prefix": "xon",
+    "body": ["x.on((${1:err}: ${2:Error}) => ${0})"],
+    "description": "Exception handler"
+  }
+}

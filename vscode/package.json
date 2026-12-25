@@ -1,0 +1,34 @@
+{
+  "name": "u-language",
+  "displayName": "U Language",
+  "description": "Syntax highlighting, snippets, and LSP support for the U programming language",
+  "version": "1.0.0",
+  "publisher": "ulanguage",
+  "repository": "https://github.com/ULanguage/vscode-u",
+  "engines": { "vscode": "^1.75.0" },
+  "categories": ["Programming Languages"],
+  "icon": "icon.png",
+  "contributes": {
+    "languages": [
+      {
+        "id": "u",
+        "aliases": ["U", "u-lang"],
+        "extensions": [".u"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "u",
+        "scopeName": "source.u",
+        "path": "./u.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "u",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

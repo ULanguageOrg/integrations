@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U — Compiler & Playground</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e17; --bg2: #111827; --bg3: #1a2234;
+  --fg: #e2e8f0; --fg2: #94a3b8; --fg3: #64748b;
+  --accent: #2962FF; --accent2: #448AFF;
+  --green: #22c55e; --yellow: #eab308; --red: #ef4444; --cyan: #06b6d4;
+  --radius: 10px; --mono: 'JetBrains Mono', monospace; --sans: 'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--fg); font-family: var(--sans);
+  height: 100%; overflow: hidden; }
+
+/* Layout: sidebar + main */
+.app { display: flex; height: 100vh; }
+.sidebar { width: 260px; background: var(--bg2); border-right: 1px solid #1e293b;
+  display: flex; flex-direction: column; flex-shrink: 0; }
+.sidebar-header { padding: 20px; border-bottom: 1px solid #1e293b; }
+.sidebar-header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+.sidebar-header h1 span { color: var(--accent); }
+.sidebar-header p { font-size: 11px; color: var(--fg3); margin-top: 4px; }
+
+.nav { flex: 1; padding: 12px; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius); cursor: pointer; color: var(--fg2);
+  font-size: 13px; font-weight: 500; transition: all 0.15s; }
+.nav-item:hover { background: var(--bg3); color: var(--fg); }
+.nav-item.active { background: var(--accent); color: white; }
+.nav-item .icon { width: 18px; text-align: center; font-size: 15px; }
+.nav-section { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--fg3); padding: 16px 12px 6px; }
+
+.sidebar-footer { padding: 16px; border-top: 1px solid #1e293b; font-size: 11px; color: var(--fg3); }
+.sidebar-footer a { color: var(--accent2); text-decoration: none; }
+
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.toolbar { display: flex; align-items: center; gap: 12px; padding: 12px 20px;
+  background: var(--bg2); border-bottom: 1px solid #1e293b; }
+.toolbar .tab { padding: 6px 14px; border-radius: 6px; font-size: 12px;
+  cursor: pointer; color: var(--fg2); font-weight: 500; }
+.toolbar .tab.active { background: var(--accent); color: white; }
+.toolbar .tab:hover:not(.active) { background: var(--bg3); }
+.toolbar .spacer { flex: 1; }
+.btn { padding: 7px 16px; border-radius: 6px; border: none; cursor: pointer;
+  font-size: 12px; font-weight: 600; font-family: var(--sans); }
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--fg2); border: 1px solid #334155; }
+.btn-ghost:hover { background: var(--bg3); color: var(--fg); }
+
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+
+/* Editor */
+.editor-wrap { display: flex; height: 100%; }
+.editor-pane { flex: 1; display: flex; flex-direction: column; }
+.editor-pane + .editor-pane { border-left: 1px solid #1e293b; }
+.pane-header { padding: 8px 16px; background: var(--bg2); font-size: 11px;
+  font-weight: 600; color: var(--fg3); text-transform: uppercase; letter-spacing: 0.8px;
+  border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 8px; }
+.pane-header .dot { width: 8px; height: 8px; border-radius: 50%; }
+.pane-header .dot.u { background: var(--accent); }
+.pane-header .dot.c { background: var(--green); }
+.pane-header .dot.js { background: var(--yellow); }
+.pane-header .dot.php { background: #8b5cf6; }
+.pane-header .dot.py { background: var(--cyan); }
+textarea { flex: 1; background: var(--bg); color: var(--fg); border: none;
+  font-family: var(--mono); font-size: 13px; line-height: 1.6; padding: 16px;
+  resize: none; outline: none; tab-size: 1; }
+textarea::placeholder { color: var(--fg3); }
+
+/* Output panel */
+.output { background: var(--bg); font-family: var(--mono); font-size: 12px;
+  line-height: 1.5; padding: 16px; white-space: pre-wrap; overflow-y: auto;
+  color: var(--green); flex: 1; }
+.output .error { color: var(--red); }
+.output .warn { color: var(--yellow); }
+.output .info { color: var(--fg2); }
+
+/* Welcome */
+.welcome { max-width: 720px; margin: 0 auto; }
+.welcome h2 { font-size: 28px; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.5px; }
+.welcome p { color: var(--fg2); line-height: 1.6; margin-bottom: 24px; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 32px; }
+.card { background: var(--bg2); border: 1px solid #1e293b; border-radius: var(--radius);
+  padding: 20px; cursor: pointer; transition: border-color 0.15s; }
+.card:hover { border-color: var(--accent); }
+.card h3 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.card p { font-size: 12px; color: var(--fg3); line-height: 1.5; }
+.card .icon { font-size: 24px; margin-bottom: 10px; }
+
+.stat-row { display: flex; gap: 16px; margin-bottom: 32px; }
+.stat { background: var(--bg2); border: 1px solid #1e293b; border-radius: var(--radius);
+  padding: 16px 20px; flex: 1; }
+.stat .value { font-size: 24px; font-weight: 700; color: var(--accent); }
+.stat .label { font-size: 11px; color: var(--fg3); margin-top: 4px; }
+
+/* IDE integrations list */
+.integration-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.integration { display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+  background: var(--bg2); border: 1px solid #1e293b; border-radius: var(--radius);
+  font-size: 13px; font-weight: 500; }
+.integration .badge { font-size: 10px; padding: 2px 6px; border-radius: 4px;
+  background: var(--green); color: #000; font-weight: 600; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .card-grid { grid-template-columns: 1fr; }
+  .editor-wrap { flex-direction: column; }
+  .stat-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h1><span>U</span> Compiler</h1>
+      <p id="version-line">v2.0 — selfhosted native binary</p>
+    </div>
+    <div class="nav">
+      <div class="nav-item active" onclick="showPage('welcome')">
+        <span class="icon">&#9776;</span> Home
+      </div>
+
+      <div class="nav-section">Playground</div>
+      <div class="nav-item" onclick="showPage('playground')">
+        <span class="icon">&#9654;</span> Write U
+      </div>
+      <div class="nav-item" onclick="showPage('transpile')">
+        <span class="icon">&#8644;</span> Transpile to U
+      </div>
+
+      <div class="nav-section">Tools</div>
+      <div class="nav-item" onclick="showPage('packages')">
+        <span class="icon">&#9744;</span> Package Manager
+      </div>
+      <div class="nav-item" onclick="showPage('projects')">
+        <span class="icon">&#128193;</span> Projects
+      </div>
+      <div class="nav-item" onclick="showPage('lsp')">
+        <span class="icon">&#9881;</span> IDE Setup
+      </div>
+
+      <div class="nav-section">Learn</div>
+      <div class="nav-item" onclick="showPage('docs')">
+        <span class="icon">&#128214;</span> Documentation
+      </div>
+      <div class="nav-item" onclick="showPage('examples')">
+        <span class="icon">&#128161;</span> Examples
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <a href="https://ulanguage.org">ulanguage.org</a> · MIT License
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="toolbar">
+      <span style="font-weight:600;font-size:14px" id="page-title">Home</span>
+      <div class="spacer"></div>
+      <span style="font-size:11px;color:var(--fg3)" id="status">Ready</span>
+    </div>
+
+    <!-- WELCOME PAGE -->
+    <div class="content" id="page-welcome">
+      <div class="welcome">
+        <h2>Welcome to U</h2>
+        <p>A statically typed language that compiles to C. Single-letter keywords,
+        tab indentation, modifier algebra, Tree as the universal dynamic type.
+        This binary is the selfhosted compiler — written in U, compiled to native code.</p>
+
+        <div class="stat-row">
+          <div class="stat"><div class="value" id="stat-size">6.3 MB</div><div class="label">Binary size (stripped)</div></div>
+          <div class="stat"><div class="value">275K</div><div class="label">Lines of U (selfhost)</div></div>
+          <div class="stat"><div class="value">450K</div><div class="label">Lines of generated C</div></div>
+          <div class="stat"><div class="value">0</div><div class="label">Python dependency</div></div>
+        </div>
+
+        <h3 style="margin-bottom:12px">Get Started</h3>
+        <div class="card-grid">
+          <div class="card" onclick="showPage('playground')">
+            <div class="icon">&#9654;</div>
+            <h3>Playground</h3>
+            <p>Write U code and see the generated C in real time</p>
+          </div>
+          <div class="card" onclick="showPage('transpile')">
+            <div class="icon">&#8644;</div>
+            <h3>Transpile</h3>
+            <p>Convert JavaScript, TypeScript, PHP, or Python into U</p>
+          </div>
+          <div class="card" onclick="showPage('packages')">
+            <div class="icon">&#9744;</div>
+            <h3>Packages</h3>
+            <p>Browse and install U packages from the registry</p>
+          </div>
+          <div class="card" onclick="showPage('lsp')">
+            <div class="icon">&#9881;</div>
+            <h3>IDE Setup</h3>
+            <p>Syntax highlighting and LSP for your editor</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLAYGROUND PAGE -->
+    <div class="content" id="page-playground" style="display:none;padding:0">
+      <div class="editor-wrap">
+        <div class="editor-pane">
+          <div class="pane-header"><div class="dot u"></div> Source (U)</div>
+          <textarea id="u-source" placeholder="// Write U code here
+
+f fib(nn: I) -> I
+&#9;r => nn < 2 ? nn ! fib(nn - 1) + fib(nn - 2)
+
+f main(args: [S]) -> I
+&#9;result = fib(10)
+&#9;log(&quot;fib(10) = {{result}}&quot;)
+&#9;r => 0
+" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <div class="dot c"></div> Output (C)
+            <div style="margin-left:auto">
+              <button class="btn btn-primary" onclick="compile()" style="font-size:11px;padding:4px 12px">Compile</button>
+            </div>
+          </div>
+          <div class="output" id="u-output">// Click Compile or press Ctrl+Enter
+// The compiler binary runs locally — nothing leaves your machine</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSPILE PAGE -->
+    <div class="content" id="page-transpile" style="display:none;padding:0">
+      <div style="padding:12px 16px;background:var(--bg2);border-bottom:1px solid #1e293b;display:flex;gap:8px">
+        <div class="tab active" onclick="setSourceLang(this,'js')">JavaScript</div>
+        <div class="tab" onclick="setSourceLang(this,'ts')">TypeScript</div>
+        <div class="tab" onclick="setSourceLang(this,'php')">PHP</div>
+        <div class="tab" onclick="setSourceLang(this,'py')">Python</div>
+      </div>
+      <div class="editor-wrap">
+        <div class="editor-pane">
+          <div class="pane-header"><div class="dot js" id="src-dot"></div> <span id="src-lang">JavaScript</span></div>
+          <textarea id="src-input" placeholder="// Paste your JS/TS/PHP/Python here
+function fibonacci(n) {
+  if (n < 2) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+console.log(fibonacci(10));
+" spellcheck="false"></textarea>
+        </div>
+        <div class="editor-pane">
+          <div class="pane-header">
+            <div class="dot u"></div> U Output
+            <div style="margin-left:auto">
+              <button class="btn btn-primary" onclick="transpile()" style="font-size:11px;padding:4px 12px">Transpile</button>
+            </div>
+          </div>
+          <div class="output" id="transpile-output">// Click Transpile to convert your code to U
+// Supported: JavaScript, TypeScript, PHP, Python</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PACKAGES PAGE -->
+    <div class="content" id="page-packages" style="display:none">
+      <div class="welcome">
+        <h2>Package Manager</h2>
+        <p>Install packages from the U registry or from git repositories.</p>
+        <div style="display:flex;gap:8px;margin-bottom:24px">
+          <input type="text" placeholder="Search packages..." style="flex:1;padding:10px 14px;
+            background:var(--bg2);border:1px solid #334155;border-radius:var(--radius);
+            color:var(--fg);font-size:13px;outline:none;font-family:var(--sans)">
+          <button class="btn btn-primary">Search</button>
+        </div>
+        <h3 style="margin-bottom:12px">Installed</h3>
+        <p style="font-size:13px;color:var(--fg3)">No packages installed. Use <code style="color:var(--accent);
+          font-family:var(--mono);font-size:12px">u2c install &lt;package&gt;</code> or search above.</p>
+      </div>
+    </div>
+
+    <!-- PROJECTS PAGE -->
+    <div class="content" id="page-projects" style="display:none">
+      <div class="welcome">
+        <h2>Projects</h2>
+        <p>Create, build, and manage U projects.</p>
+        <div class="card-grid">
+          <div class="card">
+            <div class="icon">&#10010;</div>
+            <h3>New Project</h3>
+            <p>Create a new U project with <code style="font-family:var(--mono);
+              font-size:11px;color:var(--accent)">u2c init</code></p>
+          </div>
+          <div class="card">
+            <div class="icon">&#128193;</div>
+            <h3>Open Project</h3>
+            <p>Open an existing U project directory</p>
+          </div>
+        </div>
+        <h3 style="margin:24px 0 12px">Recent Projects</h3>
+        <p style="font-size:13px;color:var(--fg3)">No recent projects.</p>
+      </div>
+    </div>
+
+    <!-- IDE SETUP PAGE -->
+    <div class="content" id="page-lsp" style="display:none">
+      <div class="welcome">
+        <h2>IDE Integrations</h2>
+        <p>U ships with syntax highlighting and an LSP server built into the compiler binary.
+        No separate install needed — <code style="font-family:var(--mono);font-size:12px;
+        color:var(--accent)">u2c --lsp</code> speaks the Language Server Protocol.</p>
+
+        <h3 style="margin-bottom:12px">Editor Support</h3>
+        <div class="integration-grid">
+          <div class="integration">VS Code <span class="badge">TextMate + LSP</span></div>
+          <div class="integration">Neovim <span class="badge">Tree-sitter + LSP</span></div>
+          <div class="integration">Helix <span class="badge">Tree-sitter + LSP</span></div>
+          <div class="integration">Zed <span class="badge">Tree-sitter + LSP</span></div>
+          <div class="integration">Emacs <span class="badge">Major mode + LSP</span></div>
+          <div class="integration">Sublime Text <span class="badge">Syntax + LSP</span></div>
+          <div class="integration">JetBrains <span class="badge">TextMate + LSP</span></div>
+          <div class="integration">Vim <span class="badge">Syntax</span></div>
+          <div class="integration">Nano <span class="badge">Syntax</span></div>
+          <div class="integration">GitHub <span class="badge" style="background:var(--fg3)">Linguist PR</span></div>
+        </div>
+
+        <h3 style="margin:24px 0 12px">Quick Setup</h3>
+        <div class="card-grid" style="grid-template-columns:1fr">
+          <div class="card">
+            <h3>VS Code</h3>
+            <p>Install the <code>u-language</code> extension, or copy <code>u.tmLanguage.json</code>
+            into <code>~/.vscode/extensions/u-language/syntaxes/</code></p>
+          </div>
+          <div class="card">
+            <h3>Neovim</h3>
+            <p>Add tree-sitter-u parser. For LSP: <code>require('lspconfig').u2c.setup{cmd={'u2c','--lsp'}}</code></p>
+          </div>
+          <div class="card">
+            <h3>Emacs</h3>
+            <p>Load <code>u-mode.el</code>. With eglot: <code>(add-to-list 'eglot-server-programs '(u-mode "u2c" "--lsp"))</code></p>
+          </div>
+          <div class="card">
+            <h3>Vim</h3>
+            <p>Copy <code>syntax/u.vim</code> and <code>ftdetect/u.vim</code> into <code>~/.vim/</code></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCS PAGE -->
+    <div class="content" id="page-docs" style="display:none">
+      <div class="welcome">
+        <h2>Documentation</h2>
+        <p>Language reference, standard library, and guides.</p>
+        <div class="card-grid">
+          <div class="card"><h3>Language Reference</h3><p>Keywords, types, modifiers, operators</p></div>
+          <div class="card"><h3>Standard Library</h3><p>Built-in types, collections, I/O, networking</p></div>
+          <div class="card"><h3>Modifier Algebra</h3><p>How +M, +R, +N, +A compose and propagate</p></div>
+          <div class="card"><h3>Interop Guide</h3><p>Calling C, linking libraries, FFI</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAMPLES PAGE -->
+    <div class="content" id="page-examples" style="display:none">
+      <div class="welcome">
+        <h2>Examples</h2>
+        <p>Click an example to load it in the playground.</p>
+        <div class="card-grid">
+          <div class="card" onclick="loadExample('hello')"><h3>Hello World</h3><p>The simplest U program</p></div>
+          <div class="card" onclick="loadExample('fib')"><h3>Fibonacci</h3><p>Recursion and ternary</p></div>
+          <div class="card" onclick="loadExample('server')"><h3>HTTP Server</h3><p>A minimal web server</p></div>
+          <div class="card" onclick="loadExample('mvcc')"><h3>MVCC Patch</h3><p>Immutable data with patches</p></div>
+          <div class="card" onclick="loadExample('async')"><h3>Async Fibers</h3><p>Concurrent I/O with a f</p></div>
+          <div class="card" onclick="loadExample('ai')"><h3>AI Function</h3><p>LLM-managed function body</p></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const pages = ['welcome','playground','transpile','packages','projects','lsp','docs','examples'];
+const titles = {welcome:'Home',playground:'Playground',transpile:'Transpile to U',
+  packages:'Package Manager',projects:'Projects',lsp:'IDE Setup',docs:'Documentation',examples:'Examples'};
+
+function showPage(id) {
+  pages.forEach(p => {
+    document.getElementById('page-'+p).style.display = p===id ? '' : 'none';
+  });
+  document.getElementById('page-title').textContent = titles[id] || id;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.target.closest('.nav-item')?.classList.add('active');
+}
+
+function setSourceLang(el, lang) {
+  const names = {js:'JavaScript',ts:'TypeScript',php:'PHP',py:'Python'};
+  const colors = {js:'var(--yellow)',ts:'#3178c6',php:'#8b5cf6',py:'var(--cyan)'};
+  document.getElementById('src-lang').textContent = names[lang];
+  document.getElementById('src-dot').style.background = colors[lang];
+  el.parentElement.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function compile() {
+  const src = document.getElementById('u-source').value;
+  const out = document.getElementById('u-output');
+  out.textContent = '';
+  document.getElementById('status').textContent = 'Compiling...';
+  try {
+    const res = await fetch('/api/compile', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({source: src})
+    });
+    const data = await res.json();
+    if (data.error) {
+      out.innerHTML = '<span class="error">' + escapeHtml(data.error) + '</span>';
+    } else {
+      out.textContent = data.output;
+    }
+    document.getElementById('status').textContent = data.error ? 'Error' : 'Compiled';
+  } catch(e) {
+    out.innerHTML = '<span class="info">// Local compilation: save your code to a .u file and run:\n// u2c yourfile.u -o output.c\n// gcc -O2 -I runtime -o program output.c -lm</span>';
+    document.getElementById('status').textContent = 'Offline mode';
+  }
+}
+
+async function transpile() {
+  const src = document.getElementById('src-input').value;
+  const out = document.getElementById('transpile-output');
+  const lang = document.getElementById('src-lang').textContent.toLowerCase();
+  out.textContent = '';
+  document.getElementById('status').textContent = 'Transpiling...';
+  try {
+    const res = await fetch('/api/transpile', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({source: src, language: lang})
+    });
+    const data = await res.json();
+    out.textContent = data.output || data.error;
+    document.getElementById('status').textContent = 'Done';
+  } catch(e) {
+    out.innerHTML = '<span class="info">// Transpilation requires the local server.\n// Use the CLI: u2c transpile --from js input.js -o output.u</span>';
+    document.getElementById('status').textContent = 'Offline mode';
+  }
+}
+
+const examples = {
+  hello: 'f main(args: [S]) -> I\n\tlog("Hello from U!")\n\tr => 0',
+  fib: '// Fibonacci — recursion and ternary\n\nf fib(nn: I) -> I\n\tr => nn < 2 ? nn ! fib(nn - 1) + fib(nn - 2)\n\nf main(args: [S]) -> I\n\tresult = fib(10)\n\tlog("fib(10) = {{result}}")\n\tr => 0',
+  server: '// Minimal HTTP server\no Server from "std/Server"\n\nf main(args: [S]) -> I\n\tserver = Server.create(8080)\n\tserver.on("request", (req, res) =>\n\t\tres.send("Hello from U!")\n\t)\n\tserver.listen()\n\tr => 0',
+  mvcc: '// MVCC: immutable data with patches\n\nd Point\n\txx: I\n\tyy: I\n\nf main(args: [S]) -> I\n\tp1 = Point({ xx: 10, yy: 20 })\n\tp2 = p1 << { xx: 30 }\n\tlog("p1.xx = {{p1.xx}}, p2.xx = {{p2.xx}}")\n\tr => 0',
+  async: '// Async fibers\n\na f fetch_data(url: S) -> S\n\tresponse = http_get(url)\n\tr => response.body\n\nf main(args: [S]) -> I\n\tdata = fetch_data("https://api.example.com/data")\n\tlog(data)\n\tr => 0',
+  ai: '// AI-managed function\n/// @intent Sort a list using the most appropriate algorithm\n/// @constraint Must be stable\n/// @perf O(n log n) average case\nu f smart_sort(items: [I] +M) -> [I]\n\t...',
+};
+
+function loadExample(name) {
+  document.getElementById('u-source').value = examples[name] || '';
+  showPage('playground');
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-item')[1]?.classList.add('active');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (document.getElementById('page-playground').style.display !== 'none') compile();
+    else if (document.getElementById('page-transpile').style.display !== 'none') transpile();
+  }
+});
+</script>
+</body>
+</html>
