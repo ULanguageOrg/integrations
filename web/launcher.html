@@ -362,11 +362,82 @@ console.log(fibonacci(10));
       <div class="welcome">
         <h2>Documentation</h2>
         <p>Language reference, standard library, and guides.</p>
+
+        <h3 style="margin-bottom:12px">Quick Reference</h3>
+        <div class="card-grid" style="grid-template-columns:1fr">
+          <div class="card" style="font-family:var(--mono);font-size:12px;line-height:1.8">
+            <h3 style="font-family:var(--sans);margin-bottom:8px">Keywords (13 single-letter)</h3>
+            <span style="color:var(--accent)">f</span> function &nbsp;
+            <span style="color:var(--accent)">d</span> data type &nbsp;
+            <span style="color:var(--accent)">o</span> import &nbsp;
+            <span style="color:var(--accent)">r</span> return &nbsp;
+            <span style="color:var(--accent)">t</span> this &nbsp;
+            <span style="color:var(--accent)">a</span> async &nbsp;
+            <span style="color:var(--accent)">z</span> compile-time &nbsp;
+            <span style="color:var(--accent)">u</span> AI-managed &nbsp;
+            <span style="color:var(--accent)">c</span> copy &nbsp;
+            <span style="color:var(--accent)">e</span> event &nbsp;
+            <span style="color:var(--accent)">x</span> exception &nbsp;
+            <span style="color:var(--accent)">w</span> infinity
+          </div>
+          <div class="card" style="font-family:var(--mono);font-size:12px;line-height:1.8">
+            <h3 style="font-family:var(--sans);margin-bottom:8px">Types</h3>
+            <span style="color:var(--cyan)">I</span> integer &nbsp;
+            <span style="color:var(--cyan)">U</span> unsigned &nbsp;
+            <span style="color:var(--cyan)">N</span> number &nbsp;
+            <span style="color:var(--cyan)">S</span> string &nbsp;
+            <span style="color:var(--cyan)">L</span> logical &nbsp;
+            <span style="color:var(--cyan)">B</span> byte &nbsp;
+            <span style="color:var(--cyan)">D</span> date &nbsp;
+            <span style="color:var(--cyan)">Q</span> quotient &nbsp;
+            <span style="color:var(--cyan)">R</span> real &nbsp;
+            <span style="color:var(--cyan)">Tree</span> dynamic<br>
+            Width: I8 I16 I32 I64 &nbsp; U8 U16 U32 U64 &nbsp; R32 R64
+          </div>
+          <div class="card" style="font-family:var(--mono);font-size:12px;line-height:1.8">
+            <h3 style="font-family:var(--sans);margin-bottom:8px">Modifiers</h3>
+            <span style="color:var(--yellow)">+M</span> mutable &nbsp;
+            <span style="color:var(--yellow)">+E</span> effectful &nbsp;
+            <span style="color:var(--yellow)">+D</span> nondeterministic &nbsp;
+            <span style="color:var(--yellow)">+R</span> heap &nbsp;
+            <span style="color:var(--yellow)">+N</span> nullable &nbsp;
+            <span style="color:var(--yellow)">+A</span> async &nbsp;
+            <span style="color:var(--yellow)">+V</span> vectorizable &nbsp;
+            <span style="color:var(--yellow)">+G</span> global
+          </div>
+          <div class="card" style="font-family:var(--mono);font-size:12px;line-height:1.8">
+            <h3 style="font-family:var(--sans);margin-bottom:8px">Operators</h3>
+            <span style="color:var(--green)">=></span> return arrow &nbsp;
+            <span style="color:var(--green)">-></span> type arrow &nbsp;
+            <span style="color:var(--green)">?</span> guard &nbsp;
+            <span style="color:var(--green)">!</span> else / error &nbsp;
+            <span style="color:var(--green)">&lt;&lt;</span> MVCC patch &nbsp;
+            <span style="color:var(--green)">::</span> narrowing &nbsp;
+            <span style="color:var(--green)">..</span> range &nbsp;
+            <span style="color:var(--green)">??</span> null coalesce &nbsp;
+            <span style="color:var(--green)">{{  }}</span> interpolation
+          </div>
+        </div>
+
+        <h3 style="margin:24px 0 12px">CLI Commands</h3>
+        <div class="card" style="font-family:var(--mono);font-size:12px;line-height:2">
+          u2c file.u -o out.c &nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># compile to C</span><br>
+          u2c --check file.u &nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># lint only</span><br>
+          u2c --lsp &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># start LSP server</span><br>
+          u2c init myproject &nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># create project</span><br>
+          u2c test &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># run tests</span><br>
+          u2c build src/main.u &nbsp;&nbsp; <span style="color:var(--fg3)"># compile to native</span><br>
+          u2c add crypto &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># add dependency</span><br>
+          u2c publish &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># publish package</span><br>
+          u2c search http &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span style="color:var(--fg3)"># search packages</span>
+        </div>
+
+        <h3 style="margin:24px 0 12px">Guides</h3>
         <div class="card-grid">
-          <div class="card"><h3>Language Reference</h3><p>Keywords, types, modifiers, operators</p></div>
-          <div class="card"><h3>Standard Library</h3><p>Built-in types, collections, I/O, networking</p></div>
-          <div class="card"><h3>Modifier Algebra</h3><p>How +M, +R, +N, +A compose and propagate</p></div>
-          <div class="card"><h3>Interop Guide</h3><p>Calling C, linking libraries, FFI</p></div>
+          <div class="card"><h3>Language Reference</h3><p>Keywords, types, modifiers, operators — the full grammar</p></div>
+          <div class="card"><h3>Standard Library</h3><p>HTTP server, database, crypto, files, streams, events</p></div>
+          <div class="card"><h3>Modifier Algebra</h3><p>How +M, +R, +N, +A compose and propagate through calls</p></div>
+          <div class="card"><h3>Interop Guide</h3><p>Calling C, linking libraries, FFI bindings</p></div>
         </div>
       </div>
     </div>
